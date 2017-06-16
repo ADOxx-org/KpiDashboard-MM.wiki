@@ -6,7 +6,7 @@ The ADOxx Web Dashboard is a web-based ADOxx component that gives the user the p
 The dashboard comprises of three main components: the KPI Model, the Web Interface and the DataSource Wrapper.
 
 ## KPI MODEL
-This is component is based on Adoxx.org platform which allows for the definition of a meta-model and the creation of an actual model to represent aspects of the KPI required by the dashboard. In defining the meta-model, classes and their relations are created in the Adoxx development platform as well respective class attributes created.
+This is component is based on the Adoxx.org platform which allows for the definition of a meta-model and the creation of an actual model to represent aspects of the KPI required by the dashboard. In defining the meta-model, classes and their relations are created in the Adoxx development platform as well respective class attributes created.
 
 
 ### Classes	
@@ -37,3 +37,10 @@ An algorithm object contains all the mechanisms and instructions needed to evalu
 #### 4. Datasource Object
 The Data Source object in the end gives the possibility to define how and where the KPI have to be obtained. There will be different Datasource objects each one with its own configuration parameters, like a SQL datasource object that will require the information to connect the database and the query to obtain the data, or an excel datasource with information of the path or url of the excel file and the information of the cells where to get the data, etc. 
 
+
+
+The KPI meta-model requires that a KPI object can be connected with only one datasource but the same datasource instead can have multiple KPI connected that will retrieve the data in the same way. A KPI can also be dependent on some other KPIs that will be required in order calculate its value (in such a case a datasource connection can be avoided), and can be associated to one or more goals to evaluate them. 
+
+A goal may also require the result of other goals (that will become its sub-goals) in order to evaluate its status. The goal in order to be evaluated must be associated with an algorithm object while a KPI can be associated to an algorithm in order to operate on complex data returned by the datasource or in order to process the connected KPIs.
+
+Finally, the ADOxx modeling platform allows for a JSON object to be generated out of the KPI model and the output is exported to be provided to the Dashboard core part of the Web Dashboard component. This approach gives the possibility to define a personalized KPI model type that inherits the KPI meta-model and will be recognized as valid model by the dashboard.
