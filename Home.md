@@ -1,4 +1,4 @@
-# ADOxx KPI WEB DASHBOARD
+# **ADOxx KPI WEB DASHBOARD**
 
 Generally, a Dashboard is a user interface that allows the user to organize and present information in a way to provide at-a-glance view of KPIs (Key Performance Indicators) with the objective of gauging the overall performance of a department or organization as whole. KPI can be described as a measurable value that shows the effectiveness of achieving some set goals or objectives of a business. With the help of KPIs, organizations are able to evaluate their success at achieving targets at various levels of business.
 
@@ -22,7 +22,6 @@ This is component is based on the Adoxx.org platform which allows for the defini
 * has_datasource
 * depend_on_KPI
 
-
 In general, a KPI model consists of:
 
 #### 1. KPI Object
@@ -37,10 +36,122 @@ An algorithm object contains all the mechanisms and instructions needed to evalu
 #### 4. Datasource Object
 The Data Source object in the end gives the possibility to define how and where the KPI have to be obtained. There will be different Datasource objects each one with its own configuration parameters, like a SQL datasource object that will require the information to connect the database and the query to obtain the data, or an excel datasource with information of the path or url of the excel file and the information of the cells where to get the data, etc. 
 
-
-
+***
 The KPI meta-model requires that a KPI object can be connected with only one datasource but the same datasource instead can have multiple KPI connected that will retrieve the data in the same way. A KPI can also be dependent on some other KPIs that will be required in order calculate its value (in such a case a datasource connection can be avoided), and can be associated to one or more goals to evaluate them. 
 
 A goal may also require the result of other goals (that will become its sub-goals) in order to evaluate its status. The goal in order to be evaluated must be associated with an algorithm object while a KPI can be associated to an algorithm in order to operate on complex data returned by the datasource or in order to process the connected KPIs.
 
 Finally, the ADOxx modeling platform allows for a JSON object to be generated out of the KPI model and the output is exported to be provided to the Dashboard core part of the Web Dashboard component. This approach gives the possibility to define a personalized KPI model type that inherits the KPI meta-model and will be recognized as valid model by the dashboard.
+
+***
+## DETAILED STRUCTURE OF THE KPI META-MODEL
+### A.	Classes with Attributes:
+
+**1.	DataSource** : abstract class to be used as superclass for all the different types of datasources.  Has attributes “ds_type”,  “ds_config”, “structuredOutput” and “userRequiredInputFieldList”.
+* ds_type: The type of the datasource as the unique name of the datasource wrapper module to use.
+* ds_config: The JSON configuration required by the datasource wrapper module. Configuration could be for different types of Datasources.
+* structuredOutput: true if the return data is a JSON representing a table, false when return a general output JSON.
+* userRequiredInputFieldList: in case a user details is required (e.g. email, password) 
+
+    * **DataSource_MySQL**: (inherits from DataSource) is used to set the parameters to connect to a datasource of type MySQL and get the KPI fields
+        * host_name
+        * host_port
+        * db_username
+        * db_password
+        * db_name
+        * query: Have to be used by the KPIs associated to this datasource and the columns specified in the SELECT will be available as kpi field alias value. The query may require a parameter from the user. In such a case it will be available in the widget.
+
+    * **DataSource_Excel**: (inherits from DataSource) is used to set the parameters to extract data from a Excel sheet
+        * endpoint: url/path of the Excel sheet.
+        * sheet number
+        * password: (optional) in case the Excel file is password protected.
+        * cells_series: comma separated list or rage of columns or rows that represent the set or the single cell/s that describe a series of data (e.g.  A means my dataset is in the column A; 2 means my dataset is in the row 2; “A,B,C” means i have 3 dataset in the columns from A to C; “2,3,4” means i have 3 dataset in the rows from 2 to 4). Each cell specified will be available as kpi fields. Evaluate the possibility to specify also an alias.
+        * cells_values: is a range that indicate where are the data for each series (e.g. “2-4” means all the data for each set, supposed to be specified in columns, can be found from the row 2 to 4; 4 means there is only one value in the row 4 for all the series).
+    * **DataSource_MSSQL_Server**: (inherits from DataSource) is used to set the parameters to connect to a datasource of type Microsoft SQL Server and get the KPI fields.
+        * server_host
+        * server_port
+        * database name
+        * db_username
+        * db_password
+        * query:  have to be used by the KPIs associated to this datasource and the columns specified in the SELECT will be available as kpi field alias value. The query may require a parameter from the user. In such a case it will be available in the widget
+    * **DataSource_TripleStore**: (inherits from DataSource) is used to set the parameters to extract datas from a Triple Store exposing query endpoint
+        * endpoint: url of the triplestore query service
+        * sparql_query: have to be used by the KPIs associated to this datasource and the columns specified in the SELECT will be available as kpi field alias value
+    * **DataSource_REST Service**: (inherits from DataSource) is used to set the parameters to get data from a REST service
+        * endpoint: url of the REST service
+        * method: POST/GET
+        * requestedContentType : 'application/x-www-form-urlencoded'
+        * querystring : ?param1=val&param2=val&param2
+        * postData : (OPTIONAL) data to post
+
+**2.	KPI**: has class attributes “Id”, “Description” and “Fields”
+* Id
+* Description: detailed description of the kpi
+* fields: list of field names as returned by the DataSource or Algorithm instance in a model; indeed we can have other field then the corresponding value, like the field "Instant" that will retrieve the datetime related to when the value has been recorded, or a field "source" that return the entity who generate the value. The fields are used by the dashboard to know the data present inside each kpi.   
+The fields have to be generated by the datasource or by the algorithm objects. In case of REST datasource as example the datasource cannot return the fields directly but they have to be generated in the algorithm script that take as input the datasource output and will process it.
+
+**3.	Goal**: has attributes “Id” and “Description”
+* Id
+* Description: detailed description of the goal
+
+**4.	Algorithm**: has class attributes “Id”, “Description” and “Code”
+* Id
+* Description: small textual description of the algorithm implemented
+* Code: text area to put JavaScript code. At the beginning should be present a commented part that show all the variables available to be manipulated. These variables in case of association with a kpi, will be related to the data returned by the datasource and the dependent kpi, while in case of association with a goal, will be related to the dependent sub goal and kpi.   
+While an algorithm associated with a kpi must return an array of fields values, an algorithm for a Goal must return a status that can be "REACHED", "NOT REACHED", "NOT EVALUABLE" (the last case happen when there are not all the condition to evaluate the goal like expire time not yet reached).
+
+
+### B.	Relations:
+* KPI2DATASOURCE (has_datasource): a kpi can be connected to maximum one datasource.
+* KPI2KPI (depend_on_kpi): a kpi can depend on one or many other kpis.
+* KPI2ALGORITHM (kpi_has_algorithm): a kpi can be connected to maximum one algorithm.
+* GOAL2KPI (evaluated_with_kpi): a goal can require on one or many kpis to be evaluated.
+* GOAL2GOAL (depend_on_goal): a goal can depend on one or many other goals.
+* GOAL2ALGORITHM (goal_has_algorithm): a goal has to be connected to only one algorithm.
+
+***
+## KPI DATASOURCE WRAPPER
+
+The datasource wrapper is a Java component that contains several modules used to get data from the different type of datasource. It contains implementation classes for the above mentioned datasources which are exposed through an interface by inheriting methods from the interface.  
+It gets as input the type of the datasource and its configuration in a JSON format a provided by the JSON object generated from the KPI model component. The input is recognized by the module and returns a specific JSON with the value returned by the service. Each datasource module should implement an interface which contains methods that will return the module type, a brief documentation for the JSON as input and a method to process the configuration.  
+
+Interface abstract methods:
+* **getUniqueName()**: returns the unique name of the component/datasource
+* **getDescription()**: returns a JSON object containing a small description of the module in different languages
+* **getConfigurationDescription()**:return the configuration JSON required by the module in order to work correctly. This JSON object must contain a JSON object for each parameter needed to be configured and each parameter must contain a JSON object for its description in different languages and a JSON string for passing the value of the parameter (that in this method will be empty).
+* **obtainData()**: This method calls the managed service using the provided configuration and returns the service output in a structured way. The configuration JSON as returned by the “getConfigurationDescription” method, but with the value field set. Returns a JSON object representing a table of data when possible, else a general output. In case of the table representation it must containing an array that describe the data columns and an array with a JSON object for each row.
+* **isDataStructured()**: Returns true if the obtainData method return a JSON representing a table, false when return a general output JSON
+
+It will return the output in this specific JSON format:
+
+    {  
+        columns : ['value', 'instantTime', 'field3']  
+        data : [  
+            {  
+               value : '...',  
+               instantTime : '...',  
+               field3 : '...'  
+           },{  
+               value : '...',  
+               instantTime : '...',  
+               field3 : '...'  
+           },{  
+               value : '...',  
+               instantTime : '...',  
+               field3 : '...'  
+           }  
+       ]  
+     }  
+
+
+For a MySQL module as example, the columns will be the fields in the SELECT query and the data array will contain every row returned. The same idea can be applied to MSSQLServer, SPARQL, Excel sheets and services that return data in a known way.  
+
+In order to support services like REST that are to general to be fixed to a specific output format we provided a specific interface that must return a JSON like this:  
+
+    {  
+       dataFormat : '…',  
+       data : '…'  
+    }  
+
+The main component also in this case will check the correctness of the format of the module output.
+
