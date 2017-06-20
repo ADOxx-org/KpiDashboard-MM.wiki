@@ -4,8 +4,11 @@
 Generally, a Dashboard is a user interface that allows the user to organize and present information in a way to provide at-a-glance view of KPIs (Key Performance Indicators) with the objective of gauging the overall performance of a department or organization as whole. KPI can be described as a measurable value that shows the effectiveness of achieving some set goals or objectives of a business. With the help of KPIs, organizations are able to evaluate their success at achieving targets at various levels of business.
 
 The ADOxx Web Dashboard is a web-based ADOxx component that gives the user the possibility to create a cocKPIt, using Key Performance Indicators and Goals that helps visualize real time values. The user has a set of configurable widgets which makes it possible to customize their visualizations depending on organization’s set goals and objective.
-The dashboard comprises of three main components: the KPI Model, the Web Interface and the DataSource Wrapper.
+The dashboard comprises of three main components: the KPI Model, the Web Interface and the DataSource Wrapper.  
 
+**ARCHITECTURE**
+
+![](https://user-images.githubusercontent.com/29372157/27329302-05c4f6be-556a-11e7-9024-572287f4addc.png)
 ***
 
 ## KPI MODEL
@@ -23,9 +26,12 @@ This is component is based on the Adoxx.org platform which allows for the defini
 * goal_has_algorithm
 * evaluated_with_KPI
 * has_datasource
-* depend_on_KPI
+* depend_on_KPI  
 
-In general, a KPI model consists of:
+A KPI model can then be created on the ADOxx modeling platform with objects of classes and relations.  
+
+**ADOxx Example Model:**  
+![](https://user-images.githubusercontent.com/29372157/27332781-338eeb6e-5578-11e7-8031-48d34d868a74.png)  
 
 #### 1. KPI Object
 A KPI object which describes the KPI and all its available information such as the value and other information which can be present (for instance, the measured unit of the value or the instant time at which the value was recorded). A KPI is considered as a series of data which can be viewed as a table with at least one column (i.e. the value) and at least one row depending on the availability of the data.
@@ -52,48 +58,27 @@ Finally, the ADOxx modeling platform allows for a JSON object to be generated ou
 
 ***
 
-**1.	DataSource** : abstract class to be used as superclass for all the different types of datasources.  Has attributes “ds_type”,  “ds_config”, “structuredOutput” and “userRequiredInputFieldList”.
-* ds_type: The type of the datasource as the unique name of the datasource wrapper module to use.
-* ds_config: The JSON configuration required by the datasource wrapper module. Configuration could be for different types of Datasources.
+**1.	DataSource** : abstract class to be used as superclass for all the different types of datasources.  Has attributes “ds_type”,  “ds_config”, “structuredOutput” and “userRequiredInputFieldList”.   
+The Datasource is configured automatically by the use a java helper class which helps to set the parameters in order to return data by the specific datasource wrapper module. This is realized by a dialog window for inputting values for each datasource class attribute.
+* ds_type: The type of the datasource as the unique name of the datasource wrapper module to use.  With the helper class, the user can select which data source to configure, for instance , a MySQL datasource as shown below:  
+![](https://user-images.githubusercontent.com/29372157/27330635-273e73c4-556f-11e7-9f8c-4b7965b50dec.png)
+
+* ds_config: The JSON configuration required by the datasource wrapper module. Configuration could be for different types of Datasources. Configuration helper shown below:     
+![](https://user-images.githubusercontent.com/29372157/27330719-777fce46-556f-11e7-9538-9e5867aeb4a2.png)
 * structuredOutput: true if the return data is a JSON representing a table, false when return a general output JSON.
-* userRequiredInputFieldList: in case a user details is required (e.g. email, password) 
+* userRequiredInputFieldList: in case user detail(s) is/are required (e.g. email, password). Java helper dialog box for setting any user details is shown below:  
+![](https://user-images.githubusercontent.com/29372157/27330867-fb6a6234-556f-11e7-84d4-fd9993dbf93c.png )  
 
-    * **DataSource_MySQL**: (inherits from DataSource) is used to set the parameters to connect to a datasource of type MySQL and get the KPI fields
-        * host_name
-        * host_port
-        * db_username
-        * db_password
-        * db_name
-        * query: Have to be used by the KPIs associated to this datasource and the columns specified in the SELECT will be available as kpi field alias value. The query may require a parameter from the user. In such a case it will be available in the widget.
-
-    * **DataSource_Excel**: (inherits from DataSource) is used to set the parameters to extract data from a Excel sheet
-        * endpoint: url/path of the Excel sheet.
-        * sheet number
-        * password: (optional) in case the Excel file is password protected.
-        * cells_series: comma separated list or rage of columns or rows that represent the set or the single cell/s that describe a series of data (e.g.  A means my dataset is in the column A; 2 means my dataset is in the row 2; “A,B,C” means i have 3 dataset in the columns from A to C; “2,3,4” means i have 3 dataset in the rows from 2 to 4). Each cell specified will be available as kpi fields. Evaluate the possibility to specify also an alias.
-        * cells_values: is a range that indicate where are the data for each series (e.g. “2-4” means all the data for each set, supposed to be specified in columns, can be found from the row 2 to 4; 4 means there is only one value in the row 4 for all the series).
-    * **DataSource_MSSQL_Server**: (inherits from DataSource) is used to set the parameters to connect to a datasource of type Microsoft SQL Server and get the KPI fields.
-        * server_host
-        * server_port
-        * database name
-        * db_username
-        * db_password
-        * query:  have to be used by the KPIs associated to this datasource and the columns specified in the SELECT will be available as kpi field alias value. The query may require a parameter from the user. In such a case it will be available in the widget
-    * **DataSource_TripleStore**: (inherits from DataSource) is used to set the parameters to extract datas from a Triple Store exposing query endpoint
-        * endpoint: url of the triplestore query service
-        * sparql_query: have to be used by the KPIs associated to this datasource and the columns specified in the SELECT will be available as kpi field alias value
-    * **DataSource_REST Service**: (inherits from DataSource) is used to set the parameters to get data from a REST service
-        * endpoint: url of the REST service
-        * method: POST/GET
-        * requestedContentType : 'application/x-www-form-urlencoded'
-        * querystring : ?param1=val&param2=val&param2
-        * postData : (OPTIONAL) data to post
 
 **2.	KPI**: has class attributes “Id”, “Description” and “Fields”
 * Id
-* Description: detailed description of the kpi
-* fields: list of field names as returned by the DataSource or Algorithm instance in a model; indeed we can have other field then the corresponding value, like the field "Instant" that will retrieve the datetime related to when the value has been recorded, or a field "source" that return the entity who generate the value. The fields are used by the dashboard to know the data present inside each kpi.   
-The fields have to be generated by the datasource or by the algorithm objects. In case of REST datasource as example the datasource cannot return the fields directly but they have to be generated in the algorithm script that take as input the datasource output and will process it.
+* Description: detailed description of the KPI
+* fields: list of field names as returned by the DataSource or Algorithm instance in a model; indeed we can have other field then the corresponding value, like the field "Instant" that will retrieve the datetime related to when the value has been recorded, or a field "source" that return the entity who generate the value. The fields are used by the dashboard to know the data present inside each KPI.   
+The fields have to be generated by the datasource or by the algorithm objects. In case of REST datasource as example the datasource cannot return the fields directly but they have to be generated in the algorithm script that take as input the datasource output and will process it.  
+A java helper in this case also helps to configure the KPI by a dialog window as show below:  
+
+
+
 
 **3.	Goal**: has attributes “Id” and “Description”
 * Id
@@ -102,17 +87,17 @@ The fields have to be generated by the datasource or by the algorithm objects. I
 **4.	Algorithm**: has class attributes “Id”, “Description” and “Code”
 * Id
 * Description: small textual description of the algorithm implemented
-* Code: text area to put JavaScript code. At the beginning should be present a commented part that show all the variables available to be manipulated. These variables in case of association with a kpi, will be related to the data returned by the datasource and the dependent kpi, while in case of association with a goal, will be related to the dependent sub goal and kpi.   
+* Code: text area to put JavaScript code. At the beginning should be present a commented part that show all the variables available to be manipulated. These variables in case of association with a KPI, will be related to the data returned by the datasource and the dependent KPI, while in case of association with a goal, will be related to the dependent sub goal and KPI.   
 While an algorithm associated with a kpi must return an array of fields values, an algorithm for a Goal must return a status that can be "REACHED", "NOT REACHED", "NOT EVALUABLE" (the last case happen when there are not all the condition to evaluate the goal like expire time not yet reached).
 
 ***
 
 
 ### B.	Relations:
-* KPI2DATASOURCE (has_datasource): a kpi can be connected to maximum one datasource.
-* KPI2KPI (depend_on_kpi): a kpi can depend on one or many other kpis.
-* KPI2ALGORITHM (kpi_has_algorithm): a kpi can be connected to maximum one algorithm.
-* GOAL2KPI (evaluated_with_kpi): a goal can require on one or many kpis to be evaluated.
+* KPI2DATASOURCE (has_datasource): a KPI can be connected to maximum one datasource.
+* KPI2KPI (depend_on_kpi): a KPI can depend on one or many other KPIs.
+* KPI2ALGORITHM (kpi_has_algorithm): a KPI can be connected to maximum one algorithm.
+* GOAL2KPI (evaluated_with_kpi): a goal can require on one or many KPIs to be evaluated.
 * GOAL2GOAL (depend_on_goal): a goal can depend on one or many other goals.
 * GOAL2ALGORITHM (goal_has_algorithm): a goal has to be connected to only one algorithm.
 
