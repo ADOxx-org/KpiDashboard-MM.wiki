@@ -163,6 +163,7 @@ b) ![](https://user-images.githubusercontent.com/29372157/27433505-e2d87bf2-5709
 ![](https://user-images.githubusercontent.com/29372157/27433811-0dc5b090-570b-11e7-8a8d-3238b9253cb1.png)    
     
 ***    
+## KPI DASHBOARD
     High-level visualization of the dashboard for monitoring and comprehend the data provided below:    
 
 ![](https://user-images.githubusercontent.com/29372157/27433875-553b637a-570b-11e7-8b66-9bf0ec657911.png)
