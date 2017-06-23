@@ -12,7 +12,7 @@ The dashboard comprises of three main components: the KPI Model, the Web Interfa
 ***
 
 ## KPI MODEL
-This is component is based on the Adoxx.org platform which allows for the definition of a meta-model and the creation of an actual model to represent aspects of the KPI required by the dashboard. In defining the meta-model, classes and their relations are created in the Adoxx development platform as well respective class attributes created.
+This is component is based on the ADOxx meta-modeling platform which allows for definition of meta-models and the creation of actual models to represent aspects of the KPI required by the dashboard. In defining the meta-model, classes and their relations are created in the Adoxx development platform as well respective class attributes created.
 
 
 ### Classes	
@@ -24,13 +24,14 @@ This is component is based on the Adoxx.org platform which allows for the defini
 ### Relations
 * depend_on_goal
 * goal_has_algorithm
+* kpi_has_algorithm
 * evaluated_with_KPI
 * has_datasource
 * depend_on_KPI  
 
 A KPI model can then be created on the ADOxx modeling platform with objects of classes and relations.  
 
-**ADOxx Example Model:**  
+**ADOxx Example KPI Model:**  
 ![](https://user-images.githubusercontent.com/29372157/27332781-338eeb6e-5578-11e7-8031-48d34d868a74.png)  
 
 #### 1. KPI Object
@@ -91,14 +92,13 @@ While an algorithm associated with a kpi must return an array of fields values, 
 
 ***
 
-
 ### B.	Relations:
-* KPI2DATASOURCE (has_datasource): a KPI can be connected to maximum one datasource.
-* KPI2KPI (depend_on_kpi): a KPI can depend on one or many other KPIs.
-* KPI2ALGORITHM (kpi_has_algorithm): a KPI can be connected to maximum one algorithm.
-* GOAL2KPI (evaluated_with_kpi): a goal can require on one or many KPIs to be evaluated.
-* GOAL2GOAL (depend_on_goal): a goal can depend on one or many other goals.
-* GOAL2ALGORITHM (goal_has_algorithm): a goal has to be connected to only one algorithm.
+* **has_datasource** (KPI-to-Datasource):  a KPI can be connected to maximum one datasource.
+* **depend_on_kpi** (KPI-to-KPI):  a KPI can depend on one or many other KPIs.
+* **kpi_has_algorithm** (KPI-to-Algorithm): a KPI can be connected to maximum one algorithm.
+* **evaluated_with_kpi** (Goal-to-KPI): a goal can require on one or many KPIs to be evaluated.
+* **depend_on_goal** (Goal-to-Goal): a goal can depend on one or many other goals.
+* **goal_has_algorithm** (Goal-to-Goal): a goal has to be connected to only one algorithm.
 
 ***
 ## KPI DATASOURCE WRAPPER
