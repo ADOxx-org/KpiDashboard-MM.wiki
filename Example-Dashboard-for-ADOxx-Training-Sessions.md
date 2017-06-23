@@ -26,7 +26,7 @@ On the ADOxx Development Platform:
     
 
 **4. _Copy the following Adoscript code into the library attributes 'Add ons': - (Go to “Library Management” -> “Settings” -> select the library -> click “Library attributes” -> then click “Add-ons”)_**    
-#############################################################################    
+#########################################################################    
 ON_EVENT "AppInitialized"
 {
     EXECUTE file:("db:\\KpiDashboardUtils.asc")
@@ -34,7 +34,7 @@ ON_EVENT "AppInitialized"
 
 ITEM "Generate Web Dashboard Json" acquisition:"Extras" modeling:"Extras" analysis:"Extras" simulation:"Extras" evaluation:"Extras" importexport:"Extras"
 EXPORT_KPI_MODEL_IN_JSON
-#############################################################################    
+#########################################################################    
     
 On the ADOxx Modeling Toolkit:    
 **5. _Open the modeling environment the new user credentials_**    
