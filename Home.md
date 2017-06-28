@@ -1,4 +1,4 @@
-# **ADOxx KPI WEB DASHBOARD - Meta Model**
+# **ADOxx KPI DASHBOARD - Meta Model**
 
 ***
 The ADOxx Web Dashboard is a web-based ADOxx component that gives the user the possibility to create a cocKPIt, using Key Performance Indicators and Goals that helps visualize real time values. The user has a set of configurable widgets which makes it possible to customize their visualizations depending on organization’s set goals and objective.
