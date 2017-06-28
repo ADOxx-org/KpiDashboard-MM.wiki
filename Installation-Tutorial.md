@@ -3,8 +3,7 @@
 Here, we try to explain how the dashboard can be set up and deployed using an example of an excel datasource with a sample ADOxx Training session data in order to visualize the data on the dashboard using a few widgets.  
 
 **Requirements**      
-**1**. Eclipse IDE with a web application server installed (e.g. JBoss Tomcat web server)  
-**2**. ADOxx Development and Modeling environments  
+**1**. ADOxx Development and Modeling environments  
 
 ### PROJECT SET-UP  
     I. ADOxx Environment  
