@@ -1,8 +1,8 @@
 ## Installation Tutorial
 
-Here, we try to explain how the dashboard can be set up and deployed using an example of an excel datasource with a sample ADOxx Training session data in order to visualize the data on the dashboard using a few widgets.  
+Here, we try to explain how the dashboard can be set up and deployed using an excel datasource with a sample ADOxx Training session data in order to visualize the data on the dashboard using a few widgets.  
 
-**Requirements**      
+**Prerequisites**      
 **1**. ADOxx Development and Modeling environments  
 
 ### PROJECT SET-UP  
