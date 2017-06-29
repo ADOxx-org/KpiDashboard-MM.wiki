@@ -7,7 +7,7 @@ The dashboard comprises of three main components: the KPI Model, the Web Interfa
 In this project the KPI Model component is provided (left side of the architecture figure). Details on the Web Interface and the DataSource Wrapper components (right side of the architecture figure) can be found in the [KpiDashboard-Web project wiki](../../KpiDashboard-Web/wiki) 
   
 
-**ARCHITECTURE**
+**CONCEPTUAL OVERVIEW**
 
 ![](https://user-images.githubusercontent.com/29372157/27329302-05c4f6be-556a-11e7-9024-572287f4addc.png)
 ***
